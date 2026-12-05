@@ -1,0 +1,31 @@
+# Pydantic schemas: describe the shape of data coming into the API (requests)
+# and going out of it (responses), including validation rules and the Status enum.
+
+from enum import Enum
+from pydantic import BaseModel,ConfigDict
+
+class Status(str,Enum):
+    applied="applied"
+    interview="interview"
+    offer="offer"
+    rejected="rejected"
+
+class ApplicationIn(BaseModel):
+    company : str
+    role:str
+    status: Status = Status.applied
+
+    model_config = ConfigDict(use_enum_values=True)
+
+class ApplicationUpdate(BaseModel):
+    company : str | None = None
+    role : str | None = None
+    status : str | None = None
+
+class ApplicationOut(BaseModel):
+    id:int
+    company:str
+    role:str
+    status:str
+
+    model_config = ConfigDict(from_attributes=True)
