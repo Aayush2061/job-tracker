@@ -3,6 +3,7 @@
 
 from enum import Enum
 from pydantic import BaseModel,ConfigDict
+from pydantic import EmailStr, Field
 
 class Status(str,Enum):
     applied="applied"
@@ -29,3 +30,13 @@ class ApplicationOut(BaseModel):
     status:str
 
     model_config = ConfigDict(from_attributes=True)
+
+class UserCreate(BaseModel):
+    email:EmailStr
+    password: str = Field(min_length=8, max_length=72)
+
+class UserOut(BaseModel):
+    id:int
+    email:str
+
+    model_config=ConfigDict(from_attributes=True)

@@ -3,11 +3,12 @@
 
 from fastapi import FastAPI
 
-from routers import applications
+from routers import applications,users
 
 app = FastAPI()
 
 app.include_router(applications.router)
+app.include_router(users.router)
 
 @app.get("/")
 def roots():
