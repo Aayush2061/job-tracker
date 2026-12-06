@@ -1,0 +1,42 @@
+# Job Tracker API
+
+A multi-user REST API for tracking job applications, built with FastAPI,
+PostgreSQL and Docker.
+
+## Features
+- User registration and login with JWT authentication (Argon2 password hashing)
+- Full CRUD for job applications
+- Each user can only access their own data (ownership checks, covered by tests)
+- Filtering by status and company, pagination with validated limits
+- Request/response validation with Pydantic
+- Automated tests with pytest (isolated in-memory test database)
+- Dockerized: API + PostgreSQL started with one command
+
+## Screenshot
+![API overview](docs/overview.png)
+
+## Tech stack
+FastAPI, SQLAlchemy, PostgreSQL, Pydantic, JWT, pytest, Docker Compose
+
+## Run with Docker
+```bash
+cp .env.example .env      # then set a real SECRET_KEY
+docker compose up --build
+```
+Open http://127.0.0.1:8000/docs
+
+## Run tests
+```bash
+pip install -r requirements.txt
+python -m pytest -v
+```
+
+## Project structure
+- `main.py`: app entry point
+- `routers/`: route handlers (applications, users)
+- `models.py`: database tables
+- `schemas.py`: request/response models
+- `security.py`: password hashing and JWT
+- `dependencies.py`: DB session and current-user dependencies
+- `tests/`: pytest tests
+

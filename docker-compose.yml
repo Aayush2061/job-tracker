@@ -9,6 +9,15 @@ services:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "5433:5432"
-
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://jobs:jobspass@db:5432/jobs
+      SECRET_KEY: ${SECRET_KEY}
+    depends_on:
+      - db
+      
 volumes:
   pgdata:
