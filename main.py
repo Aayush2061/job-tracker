@@ -1,9 +1,15 @@
 # App entry point: creates the FastAPI app and plugs in the routers.
 # Run with: fastapi dev main.py
 
+
 from fastapi import FastAPI
 
+from database import Base, engine
+import models
 from routers import applications,users
+
+Base.metadata.create_all(bind=engine)
+
 
 app = FastAPI()
 
