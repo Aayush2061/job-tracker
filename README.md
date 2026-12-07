@@ -3,6 +3,10 @@
 A multi-user REST API for tracking job applications, built with FastAPI,
 PostgreSQL and Docker.
 
+**Live demo:** https://job-tracker-5n9f.onrender.com/docs
+
+> Hosted on free plans, so the first request after a quiet period can take up to a minute while the server wakes up.
+
 ## Features
 - User registration and login with JWT authentication (Argon2 password hashing)
 - Full CRUD for job applications
@@ -30,6 +34,10 @@ Open http://127.0.0.1:8000/docs
 pip install -r requirements.txt
 python -m pytest -v
 ```
+
+## Deployment
+Deployed on Render (Docker) with a Neon PostgreSQL database.
+Secrets are set as environment variables, not stored in the repo.
 
 ## Project structure
 - `main.py`: app entry point
