@@ -31,8 +31,14 @@ def extract_job_info(text: str) -> JobInfo:
     except errors.ServerError as e:
         logger.error("Gemini server error: %s", e)
         raise HTTPException(status_code=503, detail="AI service is busy, try again in a minute")
+        
     except errors.ClientError as e:
         logger.error("Gemini client error: %s", e)
+        if "location is not supported" in str(e):
+            raise HTTPException(
+                status_code=503,
+                detail="AI is not available from this server's region",
+            )
         raise HTTPException(status_code=502, detail="AI service rejected the request")
     if response.parsed is None:
         raise HTTPException(status_code=502, detail="AI returned an unreadable result")
