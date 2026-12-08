@@ -24,10 +24,12 @@ class ApplicationUpdate(BaseModel):
     status : str | None = None
 
 class ApplicationOut(BaseModel):
-    id:int
-    company:str
-    role:str
-    status:str
+    id: int
+    company: str
+    role: str
+    status: str
+    location: str | None = None
+    skills: list[str] | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -50,7 +52,3 @@ class JobInfo(BaseModel):
     skills: list[str]
     location: str|None = None
 
-class ApplicationExtracted(BaseModel):
-    application: ApplicationOut
-    skills: list[str]
-    location: str | None = None

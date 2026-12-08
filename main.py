@@ -1,20 +1,12 @@
 # App entry point: creates the FastAPI app and plugs in the routers.
 # Run with: fastapi dev main.py
 
-from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-from database import Base, engine
-import models
-from routers import applications,users
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    yield
+from routers import applications, users
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
 
 app.include_router(applications.router)
 app.include_router(users.router)

@@ -9,7 +9,6 @@ from dependencies import get_current_user,get_db
 from dependencies import get_db
 from models import Application,User
 from schemas import (
-    ApplicationExtracted,
     ApplicationIn,
     ApplicationOut,
     ApplicationUpdate,
@@ -122,7 +121,7 @@ def extract_application(
 ):
     return extract_job_info(data.text)
 
-@router.post("/from-text", response_model=ApplicationExtracted, status_code=201)
+@router.post("/from-text", response_model=ApplicationOut, status_code=201)
 def create_from_text(
     data: JobTextIn,
     db: Session = Depends(get_db),
@@ -133,9 +132,11 @@ def create_from_text(
         company=info.company[:100],
         role=info.role[:100],
         status="applied",
+        location=info.location[:100] if info.location else None,
+        skills=info.skills,
         user_id=current_user.id,
     )
     db.add(item)
     db.commit()
     db.refresh(item)
-    return {"application": item, "skills": info.skills, "location": info.location}
+    return item

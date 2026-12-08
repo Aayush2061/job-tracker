@@ -1,7 +1,7 @@
 # SQLAlchemy models: Python classes that describe the database tables
 # and their columns (e.g. Application -> "applications" table).
 
-from sqlalchemy import String,ForeignKey
+from sqlalchemy import JSON,String,ForeignKey
 from sqlalchemy.orm import Mapped , mapped_column
 
 from database import Base
@@ -14,6 +14,8 @@ class Application(Base):
     role: Mapped[str] = mapped_column(String(100))
     status: Mapped[str] = mapped_column(String(20) , default = "applied")
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    location: Mapped[str | None] = mapped_column(String(100), default=None)
+    skills: Mapped[list[str] | None] = mapped_column(JSON, default=None)
 
 class User(Base):
     __tablename__ = "users"
