@@ -40,3 +40,17 @@ class UserOut(BaseModel):
     email:str
 
     model_config=ConfigDict(from_attributes=True)
+
+class JobTextIn(BaseModel):
+    text: str = Field(min_length=20, max_length=10000)
+
+class JobInfo(BaseModel):
+    company:str
+    role:str
+    skills: list[str]
+    location: str|None = None
+
+class ApplicationExtracted(BaseModel):
+    application: ApplicationOut
+    skills: list[str]
+    location: str | None = None

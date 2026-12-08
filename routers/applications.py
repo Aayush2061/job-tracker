@@ -8,7 +8,17 @@ from dependencies import get_current_user,get_db
 
 from dependencies import get_db
 from models import Application,User
-from schemas import ApplicationOut, ApplicationIn, Status ,ApplicationUpdate
+from schemas import (
+    ApplicationExtracted,
+    ApplicationIn,
+    ApplicationOut,
+    ApplicationUpdate,
+    JobInfo,
+    JobTextIn,
+    Status,
+)
+from ai import extract_job_info
+
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -104,3 +114,28 @@ def delete_application(
     db.delete(item)
     db.commit()
     return {"message": f"Deleted {item.company}"}
+
+@router.post("/extract" , response_model=JobInfo)
+def extract_application(
+    data:JobTextIn,
+    current_user: User = Depends(get_current_user),
+):
+    return extract_job_info(data.text)
+
+@router.post("/from-text", response_model=ApplicationExtracted, status_code=201)
+def create_from_text(
+    data: JobTextIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    info = extract_job_info(data.text)
+    item = Application(
+        company=info.company[:100],
+        role=info.role[:100],
+        status="applied",
+        user_id=current_user.id,
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return {"application": item, "skills": info.skills, "location": info.location}
