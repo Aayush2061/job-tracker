@@ -7,6 +7,9 @@ from google.genai import errors, types
 from config import settings
 from schemas import JobInfo
 
+from logging 
+logger = logging.getLogger("uvicorn.error")
+
 PROMPT = (
     "Extract the job details from the posting below. "
     "If a field is not stated in the text, use null. Do not guess.\n\n"
@@ -24,9 +27,11 @@ def extract_job_info(text: str) -> JobInfo:
                 response_schema=JobInfo,
             ),
         )
-    except errors.ServerError:
+    except errors.ServerError as e:
+        logger.error("Gemini server error: %s", e)
         raise HTTPException(status_code=503, detail="AI service is busy, try again in a minute")
-    except errors.ClientError:
+    except errors.ClientError as e:
+        logger.error("Gemini client error: %s", e)
         raise HTTPException(status_code=502, detail="AI service rejected the request")
     if response.parsed is None:
         raise HTTPException(status_code=502, detail="AI returned an unreadable result")
