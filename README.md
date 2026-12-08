@@ -15,6 +15,8 @@ PostgreSQL and Docker.
 - Request/response validation with Pydantic
 - Automated tests with pytest (isolated in-memory test database)
 - Dockerized: API + PostgreSQL started with one command
+- Database migrations with Alembic
+- AI extraction (Gemini): paste a job post and get a saved application with company, role, skills and location. Runs locally, because Google blocks the free hosted server's region
 
 ## Screenshot
 ![API overview](docs/overview.png)
@@ -24,10 +26,20 @@ FastAPI, SQLAlchemy, PostgreSQL, Pydantic, JWT, pytest, Docker Compose
 
 ## Run with Docker
 ```bash
-cp .env.example .env      # then set a real SECRET_KEY
+cp .env.example .env      # then set a real SECRET_KEY (and GEMINI_API_KEY for the AI feature)
 docker compose up --build
 ```
 Open http://127.0.0.1:8000/docs
+
+## Configuration
+Set these in `.env` (see `.env.example`):
+- `SECRET_KEY`: signs login tokens
+- `DATABASE_URL`: PostgreSQL connection string
+- `GEMINI_API_KEY`: needed only for the AI feature
+- `GEMINI_MODEL`: Gemini model name (default set in `config.py`)
+
+## Migrations
+Tables are managed with Alembic. The Docker image runs `alembic upgrade head` on startup.
 
 ## Run tests
 ```bash
