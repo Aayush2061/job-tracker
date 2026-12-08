@@ -7,7 +7,8 @@ from google.genai import errors, types
 from config import settings
 from schemas import JobInfo
 
-from logging 
+import logging
+
 logger = logging.getLogger("uvicorn.error")
 
 PROMPT = (
