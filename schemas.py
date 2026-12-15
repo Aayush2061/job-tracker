@@ -52,3 +52,9 @@ class JobInfo(BaseModel):
     skills: list[str]
     location: str|None = None
 
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1,max_length=500)
+
+class ChatOut(BaseModel):
+    answer: str
+
