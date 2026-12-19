@@ -5,10 +5,13 @@ from config import settings
 
 from agent_tools import count_applications, list_applications,update_status
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from fastapi import HTTPException
 from google.genai import errors
+
+from models import ChatMessage
 
 count_declaration = {
     "name": "count_applications",
@@ -63,7 +66,21 @@ config = types.GenerateContentConfig(
 )
 
 def run_agent(db: Session, user_id: int, question: str) -> str:
-    contents = [types.Content(role="user", parts=[types.Part(text=question)])]
+    history = db.scalars(
+        select(ChatMessage)
+        .where(ChatMessage.user_id == user_id)
+        .order_by(ChatMessage.id.desc())
+        .limit(10)
+    ).all()
+    history.reverse()
+
+    contents = [
+        types.Content(role=m.role, parts=[types.Part(text=m.content)])
+        for m in history
+    ]
+
+    contents.append(types.Content(role="user", parts=[types.Part(text=question)]))
+
     for round_number in range(5):
         try:
             response = client.models.generate_content(
@@ -77,6 +94,10 @@ def run_agent(db: Session, user_id: int, question: str) -> str:
         part = response.candidates[0].content.parts[0]
 
         if not part.function_call:
+            answer = response.text
+            db.add(ChatMessage(user_id=user_id, role="user", content=question))
+            db.add(ChatMessage(user_id=user_id, role="model", content=answer))
+            db.commit()
             return response.text
 
         

@@ -1,8 +1,9 @@
 # SQLAlchemy models: Python classes that describe the database tables
 # and their columns (e.g. Application -> "applications" table).
 
-from sqlalchemy import JSON,String,ForeignKey
-from sqlalchemy.orm import Mapped , mapped_column
+from sqlalchemy import JSON,String,ForeignKey,DateTime , Text
+from sqlalchemy.orm import Mapped , mapped_column 
+from datetime import datetime, timezone
 
 from database import Base
 
@@ -23,6 +24,18 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email:Mapped[str] = mapped_column(String(255) , unique=True , index=True)
     hashed_password:Mapped[str] = mapped_column(String(255))
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    role: Mapped[str] = mapped_column(String(10))
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+
 
 
 # What each part does
