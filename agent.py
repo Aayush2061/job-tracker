@@ -13,6 +13,13 @@ from google.genai import errors
 
 from models import ChatMessage
 
+import logging
+
+from fastapi import HTTPException
+from google.genai import errors
+
+logger = logging.getLogger("uvicorn.error")
+
 count_declaration = {
     "name": "count_applications",
     "description": "Counts the user's job applications that have a given status.",
@@ -86,9 +93,17 @@ def run_agent(db: Session, user_id: int, question: str) -> str:
             response = client.models.generate_content(
                 model=settings.gemini_model, contents=contents, config=config
             )
-        except errors.ServerError:
+        except errors.ServerError as e:
+            logger.error("Gemini server error: %s", e)
             raise HTTPException(status_code=503, detail="AI service is busy, try again in a minute")
         except errors.ClientError:
+            logger.error("Gemini client error: %s", e)
+            if "location is not supported" in str(e):
+                raise HTTPException(
+                    status_code=503,
+                    detail="AI is not available from this server's region",
+                )
+            
             raise HTTPException(status_code=502, detail="AI service rejected the request")
             
         part = response.candidates[0].content.parts[0]

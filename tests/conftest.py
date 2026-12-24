@@ -31,6 +31,18 @@ def client():
     yield TestClient(app)
     app.dependency_overrides.clear()
 
+@pytest.fixture()  
+def db():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    session = sessionmaker(bind=engine)()
+    yield session
+    session.close()
+
 def auth_headers(client, email):
     client.post("/users/register", json={"email": email, "password": "secret123"})
     r = client.post("/users/login", data={"username": email, "password": "secret123"})
