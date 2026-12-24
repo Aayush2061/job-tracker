@@ -1,4 +1,4 @@
-from agent_tools import count_applications, list_applications, update_status
+from agent_tools import count_applications, list_applications, update_status , create_application
 from models import Application, User
 
 
@@ -54,3 +54,24 @@ def test_list_returns_only_own_applications(db):
     # 3. CHECK
     assert len(result["applications"]) == 1
     assert result["applications"][0]["company"] == "AliceCo"
+
+def test_create_application_rejects_invalid_status(db):
+    alice = make_user(db, "alice@example.com")
+
+    result = create_application(db, alice.id, "Foo", "Intern", "maybe")
+
+    assert "error" in result
+    assert db.query(Application).count() == 0
+
+def test_create_application_is_owned_by_caller(db):
+    # 1. SET UP: two users
+    alice = make_user(db, "alice@example.com")
+    bob = make_user(db, "bob@example.com")
+
+    # 2. DO: Alice creates an application through the tool
+    result = create_application(db, alice.id, "Uber", "Backend Intern")
+
+    # 3. CHECK
+    assert "error" not in result
+    assert list_applications(db, bob.id)["applications"] == []
+    assert len(list_applications(db, alice.id)["applications"]) == 1

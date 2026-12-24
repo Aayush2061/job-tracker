@@ -3,7 +3,7 @@ from google.genai import types
 
 from config import settings
 
-from agent_tools import count_applications, list_applications,update_status
+from agent_tools import count_applications, list_applications,update_status,create_application
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -67,9 +67,27 @@ update_declaration = {
     },
 }
 
+create_declaration = {
+    "name": "create_application",
+    "description": "Adds a new job application for the user. Needs the company and role. Status defaults to applied.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "company": {"type": "string", "description": "The company name."},
+            "role": {"type": "string", "description": "The job title."},
+            "status": {
+                "type": "string",
+                "enum": ["applied", "interview", "offer", "rejected"],
+                "description": "Initial status. Leave out for applied.",
+            },
+        },
+        "required": ["company", "role"],
+    },
+}
+
 client = genai.Client(api_key=settings.gemini_api_key)
 config = types.GenerateContentConfig(
-    tools=[types.Tool(function_declarations=[count_declaration, list_declaration,update_declaration])]
+    tools=[types.Tool(function_declarations=[count_declaration, list_declaration,update_declaration,create_declaration])]
 )
 
 def run_agent(db: Session, user_id: int, question: str) -> str:
@@ -103,7 +121,6 @@ def run_agent(db: Session, user_id: int, question: str) -> str:
                     status_code=503,
                     detail="AI is not available from this server's region",
                 )
-            
             raise HTTPException(status_code=502, detail="AI service rejected the request")
             
         part = response.candidates[0].content.parts[0]
@@ -125,12 +142,12 @@ def run_agent(db: Session, user_id: int, question: str) -> str:
             result = list_applications(db, user_id , call.args.get("status"))
         elif call.name == "update_status":
             result = update_status(db, user_id, call.args.get("application_id"), call.args.get("status", ""))
+        elif call.name == "create_application":
+            result = create_application(db, user_id, call.args.get("company", ""), call.args.get("role", ""), call.args.get("status", "applied"))
         else:
             result = {"error": "Unknown tool"}
 
-
         # return result
-
         contents.append(response.candidates[0].content)
         contents.append(
             types.Content(

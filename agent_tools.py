@@ -54,3 +54,21 @@ def update_status(db: Session, user_id: int, application_id: int, status: str) -
     item.status = status
     db.commit()
     return {"id": item.id, "company": item.company, "status": item.status}
+
+def create_application(db: Session, user_id: int, company: str, role: str, status: str = "applied") -> dict:
+    # Check 1: is the status allowed?
+    if status not in ALLOWED_STATUSES:
+        return {"error": f"Invalid status: {status}"}
+
+    # Check 2: are company and role usable?
+    company = (company or "").strip()[:100]
+    role = (role or "").strip()[:100]
+    if not company or not role:
+        return {"error": "Company and role are required"}
+
+    # Create it, owned by this user
+    item = Application(company=company, role=role, status=status, user_id=user_id)
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return {"id": item.id, "company": item.company, "role": item.role, "status": item.status}
