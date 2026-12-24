@@ -16,8 +16,8 @@ PostgreSQL and Docker.
 - Automated tests with pytest (isolated in-memory test database)
 - Dockerized: API + PostgreSQL started with one command
 - Database migrations with Alembic
-- AI extraction (Gemini): paste a job post and get a saved application with company, role, skills and location. Runs locally, because Google blocks the free hosted server's region
-
+- AI extraction (Gemini): paste a job post and get a saved application with company, role, skills and location
+- AI agent (Gemini tool calling): chat in plain English to list, count and update your applications. It keeps conversation memory in PostgreSQL. The user id always comes from the auth token, never from the model, and tools validate every argument
 ## Screenshot
 ![API overview](docs/overview.png)
 
@@ -40,6 +40,11 @@ Set these in `.env` (see `.env.example`):
 
 ## Migrations
 Tables are managed with Alembic. The Docker image runs `alembic upgrade head` on startup.
+
+## How the agent works
+The model never touches the database. It only asks for a tool (`list_applications`, `count_applications`, `update_status`). The server runs the tool, checks ownership, and sends the result back. The loop repeats up to 5 rounds until the model gives a final answer.
+
+> The AI features need a Gemini API key and run locally. Google blocks the free hosted server's region, so the live demo covers the rest of the API.
 
 ## Run tests
 ```bash
